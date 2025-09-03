@@ -1,0 +1,14 @@
+@orangehrm
+Feature: Admin user CRUD on OrangeHRM
+
+  Scenario: Add user then delete user and validate records count changes
+    Given I am on the OrangeHRM login page
+    When I login as username "Admin" and password "admin123"
+    And I go to the Admin Users page
+    Then I capture the current number of records
+  When I add a new user with existing employee "HASSAN Gamal ELSAMEEN"
+    Then the number of records should increase by 1
+    When I search for the newly created username
+    Then I should see the user in the results
+    When I delete the newly created user
+    Then the number of records should decrease by 1
