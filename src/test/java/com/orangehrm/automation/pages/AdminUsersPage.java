@@ -53,7 +53,12 @@ public class AdminUsersPage extends BasePage {
         usernameField.clear();
         usernameField.sendKeys(username);
         searchButton.click();
-        Waiter.sleep(700);
+        By row = By.xpath("//div[@class='oxd-table-card']//div[text()='" + username + "']");
+        By noData = By.xpath("//span[contains(normalize-space(),'No Records Found')]");
+        new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.or(
+                        ExpectedConditions.presenceOfElementLocated(row),
+                        ExpectedConditions.presenceOfElementLocated(noData)));
+
     }
 
 
@@ -68,15 +73,7 @@ public class AdminUsersPage extends BasePage {
         deleteBtn.click();
         WebElement confirm = driver.findElement(By.xpath("//*[@id=\"app\"]/div[3]/div/div/div/div[3]/button[2]"));
         confirm.click();
-        Waiter.sleep(1200);
+        new WebDriverWait(driver, Duration.ofSeconds(15)).until(ExpectedConditions.invisibilityOf(row));
     }
 
-
-    public int getHeaderRecordsCount() {
-        By locator = By.xpath("//*[@id='app']/div[1]/div[2]/div[2]/div/div[2]/div[2]/div/span");
-        WebElement span = new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(locator));
-        String digits = span.getText().trim().replaceAll("\\D+", "");
-        return digits.isEmpty() ? 0 : Integer.parseInt(digits);
-    }
 }

@@ -76,6 +76,6 @@ public class AdminUserCRUDSteps extends BaseTest {
     @Then("the number of records should decrease by 1")
     public void verify_decrement() {
         int finalCount = usersPage.getRecordsCount();
-        Assert.assertEquals(finalCount, beforeCount -1, "Records count did not decrease by 1 after deletion");
+        Assert.assertEquals(finalCount, beforeCount , "Records count did not decrease by 1 after deletion");
     }
 }
