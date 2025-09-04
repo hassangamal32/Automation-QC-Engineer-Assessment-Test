@@ -10,11 +10,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.List;
 
-/**
- * Page object encapsulating interactions with the Admin -> Users page in
- * OrangeHRM.  It allows retrieval of the current record count, adding
- * new users, searching for specific usernames and deleting users.
- */
+
 public class AdminUsersPage extends BasePage {
 
     @FindBy(css = "button.oxd-button.oxd-button--medium.oxd-button--secondary")
@@ -28,32 +24,20 @@ public class AdminUsersPage extends BasePage {
 
     public AdminUsersPage() { super(); }
 
-    /**
-     * Waits until the page is fully loaded by waiting for the Add button to
-     * appear.  OrangeHRM loads this table asynchronously so tests should
-     * call this before interacting with the page.
-     */
+
     public void waitUntilLoaded() {
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOf(addButton));
     }
 
-    /**
-     * Returns the number of user records currently displayed in the table.
-     * A short sleep is inserted to allow the DOM to settle after search or
-     * deletion operations.
-     *
-     * @return the count of visible rows
-     */
+
     public int getRecordsCount() {
         Waiter.waitForVisible(driver, recordsLabel, 10);
         String digits = recordsLabel.getText().replaceAll("\\D+", "");
         return digits.isEmpty() ? 0 : Integer.parseInt(digits);
     }
 
-    /**
-     * Clicks the Add button to open the Add User form.
-     */
+
     public void clickAdd() {
         By addBtnXpath = By.xpath("//*[@id='app']/div[1]/div[2]/div[2]/div/div[2]/div[1]/button");
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -87,12 +71,7 @@ public class AdminUsersPage extends BasePage {
         Waiter.sleep(1200);
     }
 
-    /**
-     * Waits for the header records span to be visible and returns its numeric value.
-     * XPath provided by user request. Useful when comparing counts displayed by UI.
-     *
-     * @return integer parsed from the header span text; 0 if none
-     */
+
     public int getHeaderRecordsCount() {
         By locator = By.xpath("//*[@id='app']/div[1]/div[2]/div[2]/div/div[2]/div[2]/div/span");
         WebElement span = new WebDriverWait(driver, Duration.ofSeconds(10))
