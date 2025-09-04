@@ -2,7 +2,7 @@
 Feature: Admin user CRUD on OrangeHRM
 
   Scenario: Add user then delete user and validate records count changes
-    Given I am on the OrangeHRM login page
+    Given I open the OrangeHRM portal "<URL>"
     When I login as username "<Username>" and password "<Password>"
     And I go to the Admin Users page
     Then I capture the current number of records
@@ -13,5 +13,5 @@ Feature: Admin user CRUD on OrangeHRM
     When I delete the newly created user
     Then the number of records should decrease by 1
     Examples:
-      | EmployeeName       |Username  |Password  |
-    |a              |Admin     |admin123  |
+      | EmployeeName       |Username  |Password  |URL|
+    |a              |Admin     |admin123  |https://opensource-demo.orangehrmlive.com/ |

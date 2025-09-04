@@ -1,129 +1,65 @@
 package com.orangehrm.automation.pages;
 
 import com.orangehrm.automation.utils.Waiter;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
 import java.time.Duration;
-import java.util.List;
-
 
 public class AddUserPage extends BasePage {
 
-    @FindBy(xpath = "//label[text()='User Role']/following::div[contains(@class,'oxd-select-text')][1]")
-    private WebElement userRoleDropdown;
-
-    @FindBy(xpath = "//label[text()='Status']/following::div[contains(@class,'oxd-select-text')][1]")
-    private WebElement statusDropdown;
-
-    @FindBy(xpath = "//label[text()='Employee Name']/following::input[1]")
-    private WebElement employeeNameInput;
-
-    @FindBy(xpath = "//label[text()='Username']/following::input[1]")
-    private WebElement usernameInput;
-
-    @FindBy(xpath = "//label[text()='Password']/following::input[1]")
-    private WebElement passwordInput;
-
-    @FindBy(xpath = "//label[text()='Confirm Password']/following::input[1]")
-    private WebElement confirmPasswordInput;
-
-    @FindBy(css = "button[type='submit']")
-    private WebElement saveButton;
+    private final By userRoleDropdown   = By.xpath("//label[normalize-space()='User Role']//following::div[contains(@class,'oxd-select-text')][1]");
+    private final By statusDropdown     = By.xpath("//label[normalize-space()='Status']//following::div[contains(@class,'oxd-select-text')][1]");
+    private final By employeeNameInput  = By.xpath("//label[normalize-space()='Employee Name'] //following::input [1]");
+    private final By usernameInput      = By.xpath("//label[normalize-space()='Username']//following::input [1]");
+    private final By passwordInput      = By.xpath("//label[normalize-space()='Password']//following::input [1]");
+    private final By confirmPassword    = By.xpath("//label[normalize-space()='Confirm Password']//following::input [1]");
+    private final By saveButton         = By.xpath("//button[normalize-space()='Save']");
+    private final By dropdownOption(String text) {
+        return By.xpath("//div[@role='listbox']//span[normalize-space()='"+ text +"']");
+    }
 
     public AddUserPage() { super(); }
 
+    public void createUser(String role, String status, String employee, String username, String password) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-    private void selectEmployeeSuggestionByKeyboard(String typedText) throws InterruptedException {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        employeeNameInput.click();
-        employeeNameInput.clear();
-        employeeNameInput.sendKeys(typedText);
+        wait.until(ExpectedConditions.elementToBeClickable(userRoleDropdown)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(dropdownOption(role))).click();
+
+        wait.until(ExpectedConditions.elementToBeClickable(statusDropdown)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(dropdownOption(status))).click();
+
+        WebElement emp = wait.until(ExpectedConditions.visibilityOfElementLocated(employeeNameInput));
+        emp.click();
+        emp.clear();
+        emp.sendKeys(employee);
         Waiter.sleep(3000);
-        employeeNameInput.sendKeys(Keys.DOWN);
-        employeeNameInput.sendKeys(Keys.ENTER);
-        // Best-effort: let dropdown close
+        emp.sendKeys(Keys.DOWN);
+        emp.sendKeys(Keys.ENTER);
+        WebElement u = wait.until(ExpectedConditions.visibilityOfElementLocated(usernameInput));
+        u.click(); u.sendKeys(Keys.chord(Keys.CONTROL, "a")); u.sendKeys(Keys.DELETE); u.sendKeys(username);
 
-    }
+        WebElement p = wait.until(ExpectedConditions.visibilityOfElementLocated(passwordInput));
+        p.click(); p.sendKeys(Keys.chord(Keys.CONTROL, "a")); p.sendKeys(Keys.DELETE); p.sendKeys(password);
 
-    private void selectFromCustomDropdown(WebElement dropdown, String visibleText) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebElement c = wait.until(ExpectedConditions.visibilityOfElementLocated(confirmPassword));
+        c.click(); c.sendKeys(Keys.chord(Keys.CONTROL, "a")); c.sendKeys(Keys.DELETE); c.sendKeys(password);
+
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(dropdown));
-            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", dropdown);
-            dropdown.click();
-        } catch (Exception e) {
-            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", dropdown);
+            wait.until(ExpectedConditions.elementToBeClickable(saveButton)).click();
+        } catch (ElementClickInterceptedException e) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", driver.findElement(saveButton));
         }
-        By container = By.cssSelector("div.oxd-select-dropdown");
-        By altContainer = By.cssSelector("div[role='listbox']");
-        try {
-            wait.until(ExpectedConditions.or(
-                ExpectedConditions.visibilityOfElementLocated(container),
-                ExpectedConditions.visibilityOfElementLocated(altContainer)
-            ));
-        } catch (Exception firstOpenFail) {
-            // Retry click once if the dropdown did not open
-            try { dropdown.click(); } catch (Exception ignored) {
-                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", dropdown);
-            }
-            wait.until(ExpectedConditions.or(
-                    ExpectedConditions.visibilityOfElementLocated(container),
-                    ExpectedConditions.visibilityOfElementLocated(altContainer)
-            ));
-        }
-        // Simulate keyboard selection: Arrow Down then Enter on focused element
-        try {
-            WebElement focused = driver.switchTo().activeElement();
-            focused.sendKeys(Keys.ARROW_DOWN);
-            focused.sendKeys(Keys.ENTER);
-        } catch (Exception e) {
-            // Fallback: try clicking the first option if keyboard fails
-            By firstOption = By.cssSelector("div.oxd-select-dropdown div[role='option']");
-            WebElement opt = wait.until(ExpectedConditions.elementToBeClickable(firstOption));
-            opt.click();
-        }
-        // Wait for the dropdown to close
-        try {
-            wait.until(ExpectedConditions.or(
-                    ExpectedConditions.invisibilityOfElementLocated(container),
-                    ExpectedConditions.invisibilityOfElementLocated(altContainer)
-            ));
-        } catch (Exception ignored) { }
-    }
 
-
-    public void createUser(String employeeName, String username, String password) throws InterruptedException {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        // Ensure we are on the Add User page and the form is present
-        wait.until(ExpectedConditions.urlContains("/admin/saveSystemUser"));
-        wait.until(ExpectedConditions.visibilityOf(userRoleDropdown));
-        selectFromCustomDropdown(userRoleDropdown, "ESS");
-        selectEmployeeSuggestionByKeyboard(employeeName);
-        selectFromCustomDropdown(statusDropdown, "Enabled");
-
-        usernameInput.clear();
-        usernameInput.sendKeys(username);
-        passwordInput.sendKeys(password);
-        confirmPasswordInput.sendKeys(password);
-        // Ensure Save is enabled/clickable before clicking
-        wait.until(ExpectedConditions.elementToBeClickable(saveButton));
-        try {
-            saveButton.click();
-        } catch (Exception e) {
-            // fall back in case of overlays
-            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", saveButton);
-        }
-        // Wait until redirected back to the users list or success toast appears
-        new WebDriverWait(driver, Duration.ofSeconds(25))
-                .until(ExpectedConditions.or(
-                        ExpectedConditions.urlContains("/admin/viewSystemUsers"),
-                        ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".oxd-toast--success"))
-                ));
-        Waiter.sleep(800);
+        // wait for confirmation / list to load
+        new WebDriverWait(driver, Duration.ofSeconds(25)).until(ExpectedConditions.or(
+                ExpectedConditions.urlContains("/admin/viewSystemUsers"),
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".oxd-toast--success"))
+        ));
+        new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.or(
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector(".oxd-table-body")),
+                ExpectedConditions.presenceOfElementLocated(By.xpath("//span[contains(normalize-space(),'No Records Found')]"))
+        ));
     }
 }
