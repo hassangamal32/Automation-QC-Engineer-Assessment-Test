@@ -13,14 +13,7 @@ import org.openqa.selenium.WebDriver;
 
 import java.io.IOException;
 
-/**
- * Cucumber hooks that handle browser setup and teardown.  The
- * {@code @Before} hook reads the environment properties (based on the
- * ENVIRONMENT system property) and navigates to the base URL.  An
- * {@code @AfterStep} hook captures a screenshot after every step to
- * attach to the Cucumber report.  Finally, the {@code @After}
- * hook closes the browser and clears cookies.
- */
+
 public class HooksHandler extends BaseTest {
 
     @Before(value = "@orangehrm", order = 1)
@@ -41,17 +34,6 @@ public class HooksHandler extends BaseTest {
         }
     }
 
-    @AfterStep(value = "@orangehrm")
-    public void afterStep(Scenario scenario) {
-        try {
-            WebDriver driver = WebDriverHandler.getDriver();
-            if (driver != null) {
-                byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-                scenario.attach(screenshot, "image/png", "screenshot");
-            }
-        } catch (Exception ignored) {
-        }
-    }
 
     @After(value = "@orangehrm", order = 0)
     public void tearDown() {

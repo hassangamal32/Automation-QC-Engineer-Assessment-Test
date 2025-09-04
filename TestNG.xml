@@ -1,11 +1,6 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd" >
 <suite name="OrangeHRM Automation Suite" verbose="1">
-    <!--
-        This TestNG suite triggers the Cucumber TestNG runner.  TestNG is
-        responsible for lifecycle management and reporting aggregation.  The
-        runner class specified below uses the Cucumber TestNG adapter to
-        execute features and glue code.
-    -->
+
     <test name="Run Cucumber Features">
         <classes>
             <class name="com.orangehrm.automation.tests.adminusercrud.AdminUserCRUDRunner"/>

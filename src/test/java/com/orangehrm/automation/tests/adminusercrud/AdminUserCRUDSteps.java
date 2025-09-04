@@ -9,13 +9,6 @@ import io.cucumber.java.en.*;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.testng.Assert;
 
-/**
- * Step definitions for the Admin user CRUD scenario.  These steps
- * interact with the page objects exposed via the Browser to perform
- * actions such as logging in, navigating to the Admin Users page,
- * adding a new user and deleting it.  Assertions are made using
- * TestNG's Assert class.
- */
 public class AdminUserCRUDSteps extends BaseTest {
 
     private LoginPage loginPage;

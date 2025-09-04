@@ -63,14 +63,7 @@ public class AdminUsersPage extends BasePage {
         wait.until(ExpectedConditions.urlContains("/admin/saveSystemUser"));
     }
 
-    /**
-     * Searches the user table for a given username by filling out the
-     * username field and clicking the search button.  The table is
-     * refreshed asynchronously; a short wait is inserted after clicking
-     * search.
-     *
-     * @param username the username to search for
-     */
+
     public void searchByUsername(String username) {
         WebElement usernameField = driver.findElement(By.xpath("//label[text()='Username']/following::input[1]"));
         usernameField.clear();
@@ -79,23 +72,12 @@ public class AdminUsersPage extends BasePage {
         Waiter.sleep(700);
     }
 
-    /**
-     * Determines whether a given username is present in the results table.
-     *
-     * @param username the username to check for
-     * @return true if the username appears in the table; false otherwise
-     */
+
     public boolean isUserPresentInTable(String username) {
         return driver.findElements(By.xpath("//div[@class='oxd-table-card']//div[contains(@class,'oxd-table-cell')]//div[text()='" + username + "']")).size() > 0;
     }
 
-    /**
-     * Deletes the specified user by locating the row containing the username,
-     * clicking the delete button on that row and confirming the deletion.  A
-     * pause is inserted afterwards to allow the table to refresh.
-     *
-     * @param username the username to delete
-     */
+
     public void deleteUser(String username) {
         WebElement row = driver.findElement(By.xpath("//div[@class='oxd-table-card']//div[text()='" + username + "']/ancestor::div[@class='oxd-table-card']"));
         WebElement deleteBtn = row.findElement(By.xpath(".//button[.//i[contains(@class,'bi-trash')]]"));

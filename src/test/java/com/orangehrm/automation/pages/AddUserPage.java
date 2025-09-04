@@ -11,12 +11,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.List;
 
-/**
- * Page object representing the Add User form within the Admin Users
- * section.  Handles selecting values from custom dropdowns, populating
- * form fields and submitting the form.  After submission the page
- * waits until the URL returns to the system users listing.
- */
+
 public class AddUserPage extends BasePage {
 
     @FindBy(xpath = "//label[text()='User Role']/following::div[contains(@class,'oxd-select-text')][1]")
@@ -42,11 +37,7 @@ public class AddUserPage extends BasePage {
 
     public AddUserPage() { super(); }
 
-    /**
-     * Types into the Employee Name field, waits for the suggestions dropdown,
-     * and selects the first suggestion via keyboard (Arrow Down + Enter).
-     * Ensures a real selection by waiting for the value to change from the typed hint.
-     */
+
     private void selectEmployeeSuggestionByKeyboard(String typedText) throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         employeeNameInput.click();
@@ -105,17 +96,7 @@ public class AddUserPage extends BasePage {
         } catch (Exception ignored) { }
     }
 
-    /**
-     * Populates the form fields and submits the Add User form.  This
-     * method selects the "ESS" user role and "Enabled" status by
-     * default.  It also handles the auto‑complete suggestion for the
-     * employee name.  After saving, it waits until the user list page
-     * is loaded again.
-     *
-     * @param employeeName existing employee name to assign to the new user
-     * @param username new username to create
-     * @param password password for the new user (will be confirmed)
-     */
+
     public void createUser(String employeeName, String username, String password) throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         // Ensure we are on the Add User page and the form is present
